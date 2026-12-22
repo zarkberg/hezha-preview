@@ -243,8 +243,18 @@
     return true;
   }
 
-  function showResult(position, title, explanation) {
+  const mailFallback = document.querySelector("#mail-fallback");
+
+  function showResult(position, title, explanation, offerMailFallback = false) {
     summaryText.value = createSummary();
+    if (offerMailFallback) {
+      mailFallback.href = "mailto:" + RECEIVER
+        + "?subject=" + encodeURIComponent("丸石FDE · 需求梳理摘要")
+        + "&body=" + encodeURIComponent(summaryText.value);
+      mailFallback.style.display = "inline-block";
+    } else {
+      mailFallback.style.display = "none";
+    }
     form.hidden = true;
     transcript.hidden = true;
     result.hidden = false;
@@ -278,7 +288,8 @@
       showResult(
         "发送未成功",
         "自动提交未成功",
-        "请复制下方摘要，回复至 wonstone@agent.qq.com；或返回表单重试。"
+        "自动提交未成功。请点击下方按钮用邮件客户端发送摘要至 wonstone@agent.qq.com，或返回表单重试。",
+        true
       );
     } finally {
       if (submitButton) {
