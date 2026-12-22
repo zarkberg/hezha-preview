@@ -4,22 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f3f6fb">
-    <meta name="description" content="面向 FDE 数据中台的长期方向，从企业需求入口开始验证。当前需求直达收件邮箱，平台后台尚未上线。">
+    <meta name="description" content="面向 FDE 数据中台的长期方向，从企业需求入口开始验证。当前本地生成需求摘要、经邮件人工发送，平台后台尚未上线。">
     <link rel="canonical" href="https://1stone.cn/">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="zh_CN">
     <meta property="og:site_name" content="赫匝">
     <meta property="og:title" content="赫匝 · 从流程问题开始">
-    <meta property="og:description" content="面向 FDE 数据中台的长期方向，从企业需求入口开始验证。当前需求直达收件邮箱，平台后台尚未上线。">
+    <meta property="og:description" content="面向 FDE 数据中台的长期方向，从企业需求入口开始验证。当前本地生成需求摘要、经邮件人工发送，平台后台尚未上线。">
     <meta property="og:url" content="https://1stone.cn/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://formsubmit.co; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
     <!-- GitHub Pages 的 Enforce HTTPS 开关因证书状态卡在 new 而无法启用（服务端问题），
          这里在客户端兜底把明文访问弹回 HTTPS。独立文件以满足 CSP script-src 'self'。 -->
     <script src="force-https.js"></script>
     <title>赫匝 · 从流程问题开始</title>
     <link rel="stylesheet" href="styles.css?v=9">
-    <script src="script.js?v=10" defer></script>
+    <script src="script.js?v=11" defer></script>
   </head>
   <body>
     <!--
@@ -84,7 +84,7 @@
 
           <div class="privacy-note" id="privacy-note">
             <span class="privacy-symbol" aria-hidden="true">!</span>
-            <p>提交后，所填内容将经 FormSubmit 中继发送至 wonstone@agent.qq.com，用于需求沟通与人工澄清；我们将在 3 个工作日内回复。联系方式可跳过，若填写请使用工作联系方式。<strong>请勿填写密码、个人敏感信息或机密数据。</strong>如需删除已提交内容，请回复邮件告知。</p>
+            <p>本页不自动发送或保存所填内容。生成摘要后，请点击“用邮件客户端发送”将摘要发至 wonstone@agent.qq.com，或复制摘要自行发送；我们将在 3 个工作日内人工回复。联系方式可跳过，若填写请使用工作联系方式。<strong>请勿填写密码、个人敏感信息或机密数据。</strong>如需删除已发送内容，请回复邮件告知。</p>
           </div>
 
           <div class="transcript" id="transcript" aria-label="已填写的需求内容" hidden></div>
@@ -177,31 +177,24 @@
                 <p class="field-hint" id="contact-hint">仅用于回复你；可留空，不影响提交。填写邮箱可直接收到回复。</p>
                 <p class="field-error" id="contact-error" hidden></p>
               </div>
-              <div class="field">
-                <div style="display:flex;gap:10px;align-items:flex-start;">
-                  <input id="consent" name="consent" type="checkbox" required style="margin-top:4px;flex:none;">
-                  <label for="consent" style="font-weight:400;cursor:pointer;">我已阅读上方说明，同意将所填内容发送至 wonstone@agent.qq.com 用于需求沟通。</label>
-                </div>
-                <p class="field-error" id="consent-error" hidden></p>
-              </div>
               <div class="step-controls">
                 <button class="button-quiet" type="button" data-back>← 返回条件</button>
                 <span class="step-count">联系 <span>·</span> 4 / 4</span>
-                <button class="button-primary" type="submit">提交需求并查看摘要</button>
+                <button class="button-primary" type="submit">生成需求摘要</button>
               </div>
             </div>
           </form>
 
           <section class="summary-result" id="summary-result" aria-labelledby="summary-title" hidden>
-            <p class="step-position">提交结果</p>
-            <h2 id="summary-title" tabindex="-1">需求已提交</h2>
-            <p class="result-explanation">内容已发送至 wonstone@agent.qq.com，我们将在 3 个工作日内回复。下方为提交摘要，可自行保存。</p>
-            <label class="visually-hidden" for="summary-text">已提交的需求摘要</label>
+            <p class="step-position">摘要已生成</p>
+            <h2 id="summary-title" tabindex="-1">请发送需求摘要</h2>
+            <p class="result-explanation">本页不自动发送或保存。请点击下方按钮用邮件客户端发送至 wonstone@agent.qq.com，或复制摘要自行发送；我们将在 3 个工作日内人工回复。</p>
+            <label class="visually-hidden" for="summary-text">需求梳理摘要</label>
             <textarea class="summary-text" id="summary-text" rows="13" readonly></textarea>
             <div class="result-controls">
-              <button class="button-primary" id="copy-summary" type="button">复制摘要 <span aria-hidden="true">⧉</span></button>
+              <a class="button-primary" id="mail-fallback" href="#" style="text-decoration:none;">用邮件客户端发送 <span aria-hidden="true">↗</span></a>
+              <button class="button-quiet" id="copy-summary" type="button">复制摘要 <span aria-hidden="true">⧉</span></button>
               <button class="button-quiet" id="edit-summary" type="button">返回修改</button>
-              <a class="button-quiet" id="mail-fallback" href="#" style="display:none;text-decoration:none;">用邮件客户端发送 <span aria-hidden="true">↗</span></a>
             </div>
             <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
           </section>
@@ -236,14 +229,14 @@
         <div class="process-intro">
           <h2 id="process-title">先走一遍完整路径，<br>再决定下一步。</h2>
           <p>下面是从需求提交到人工判断的完整路径。</p>
-          <p class="process-stage"><span class="stage-dot" aria-hidden="true"></span><strong>当前</strong> 表单提交后直达 wonstone@agent.qq.com，3 个工作日内人工回复。</p>
+          <p class="process-stage"><span class="stage-dot" aria-hidden="true"></span><strong>当前</strong> 表单生成摘要后经邮件发送至 wonstone@agent.qq.com，3 个工作日内人工回复。</p>
         </div>
         <ol class="process-route" aria-label="从需求到判断的路径（含流程&SKILL演示节点）">
           <li class="process-stop is-active">
             <span class="stop-node" aria-hidden="true">1</span>
             <div>
               <div class="stop-head"><h3>讲清场景</h3><span class="stop-state stop-state-live">现在就能做</span></div>
-              <p>填写需求梳理表，说明当前流程、期望结果与现实约束；提交后直达我们的收件邮箱，摘要可自行保存。</p>
+              <p>填写需求梳理表，说明当前流程、期望结果与现实约束；生成摘要后经邮件发送至我们的收件邮箱，也可复制保存。</p>
               <p class="stop-meta">耗时约 3–5 分钟 · 联系方式可跳过</p>
             </div>
           </li>
@@ -251,7 +244,7 @@
             <span class="stop-node" aria-hidden="true">2</span>
             <div>
               <div class="stop-head"><h3>人工澄清</h3><span class="stop-state stop-state-live">已接入</span></div>
-              <p>需求由 wonstone@agent.qq.com 接收，按 3 个工作日时限人工核对目标与风险。</p>
+              <p>摘要由您通过邮件发送至 wonstone@agent.qq.com，我们按 3 个工作日时限人工核对目标与风险。</p>
               <p class="stop-meta">响应时限：3 个工作日 · 本环节不收费</p>
             </div>
           </li>

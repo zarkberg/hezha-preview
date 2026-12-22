@@ -21,9 +21,6 @@
   let currentStep = 0;
 
   function fieldError(field) {
-    if (field.type === "checkbox" && field.required && !field.checked) {
-      return "请先同意内容发送说明，再提交。";
-    }
     if (field.required && !field.value.trim()) {
       return "请填写这一项，再继续。";
     }
@@ -173,7 +170,7 @@
       `称呼：${read("name") || "未提供"}`,
       `联系方式：${read("contact") || "未提供"}`,
       "",
-      "请自行保存本摘要。如需人工跟进，请发送至 wonstone@agent.qq.com。",
+      "请自行保存本摘要，并通过邮件发送至 wonstone@agent.qq.com。",
     ];
     return lines.join("\n");
   }
@@ -209,52 +206,13 @@
   });
 
   const RECEIVER = "wonstone@agent.qq.com";
-  const ENDPOINT = `https://formsubmit.co/ajax/${RECEIVER}`;
-
-  async function submitToReceiver() {
-    const values = new FormData(form);
-    const read = (name) => String(values.get(name) ?? "").trim();
-    const contact = read("contact");
-    const payload = {
-      topic: read("topic"),
-      pain: read("pain"),
-      outcome: read("outcome"),
-      systems: read("systems"),
-      budget: read("budget"),
-      timing: read("timing"),
-      name: read("name"),
-      contact,
-      _subject: "丸石FDE · 新需求梳理",
-      _template: "table",
-      _captcha: "false",
-      _blacklist: "spammy pattern, banned term",
-    };
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
-      payload._replyto = contact;
-    }
-    const response = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json().catch(() => ({}));
-    if (data.success === "false" || data.success === false) throw new Error("receiver rejected");
-    return true;
-  }
-
   const mailFallback = document.querySelector("#mail-fallback");
 
-  function showResult(position, title, explanation, offerMailFallback = false) {
+  function showResult(position, title, explanation) {
     summaryText.value = createSummary();
-    if (offerMailFallback) {
-      mailFallback.href = "mailto:" + RECEIVER
-        + "?subject=" + encodeURIComponent("丸石FDE · 需求梳理摘要")
-        + "&body=" + encodeURIComponent(summaryText.value);
-      mailFallback.style.display = "inline-block";
-    } else {
-      mailFallback.style.display = "none";
-    }
+    mailFallback.href = "mailto:" + RECEIVER
+      + "?subject=" + encodeURIComponent("丸石FDE · 需求梳理摘要")
+      + "&body=" + encodeURIComponent(summaryText.value);
     form.hidden = true;
     transcript.hidden = true;
     result.hidden = false;
@@ -266,37 +224,16 @@
     result.querySelector("h2").focus();
   }
 
-  form.addEventListener("submit", async (event) => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const submitButton = event.submitter || form.querySelector('[type="submit"]');
-    if (submitButton && submitButton.disabled) return;
     if (!validateStep(currentStep)) {
       return;
     }
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.textContent = "正在提交…";
-    }
-    try {
-      await submitToReceiver();
-      showResult(
-        "提交成功",
-        "需求已提交",
-        "内容已发送至 wonstone@agent.qq.com，我们将在 3 个工作日内回复。下方为提交摘要，可自行保存。"
-      );
-    } catch (error) {
-      showResult(
-        "发送未成功",
-        "自动提交未成功",
-        "自动提交未成功。请点击下方按钮用邮件客户端发送摘要至 wonstone@agent.qq.com，或返回表单重试。",
-        true
-      );
-    } finally {
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = "提交需求并查看摘要";
-      }
-    }
+    showResult(
+      "摘要已生成",
+      "请发送需求摘要",
+      "本页不自动发送或保存。请点击下方按钮用邮件客户端发送至 wonstone@agent.qq.com，或复制摘要自行发送；我们将在 3 个工作日内人工回复。"
+    );
   });
 
   document.querySelector("#edit-summary").addEventListener("click", () => {
