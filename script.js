@@ -21,6 +21,9 @@
   let currentStep = 0;
 
   function fieldError(field) {
+    if (field.type === "checkbox" && field.required && !field.checked) {
+      return "请先同意内容发送说明，再提交。";
+    }
     if (field.required && !field.value.trim()) {
       return "请填写这一项，再继续。";
     }
@@ -159,7 +162,7 @@
     // FormData 取不到的键返回 null，统一兜底为空串再 trim
     const read = (name) => String(values.get(name) ?? "").trim();
     const lines = [
-      "赫匝 · 需求梳理摘要（本地生成，未发送）",
+      "赫匝 · 需求梳理摘要",
       "",
       `需求主题：${read("topic")}`,
       `当前流程与痛点：${read("pain")}`,
@@ -170,7 +173,7 @@
       `称呼：${read("name") || "未提供"}`,
       `联系方式：${read("contact") || "未提供"}`,
       "",
-      "注意：本摘要只在当前浏览器页面中生成，没有上传或保存。请自行确认内容后再决定是否保留。",
+      "请自行保存本摘要。如需人工跟进，请发送至 wonstone@agent.qq.com。",
     ];
     return lines.join("\n");
   }
@@ -205,31 +208,82 @@
     }
   });
 
-  form.addEventListener("submit", (event) => {
+  const RECEIVER = "wonstone@agent.qq.com";
+  const ENDPOINT = `https://formsubmit.co/ajax/${RECEIVER}`;
+
+  async function submitToReceiver() {
+    const values = new FormData(form);
+    const read = (name) => String(values.get(name) ?? "").trim();
+    const contact = read("contact");
+    const payload = {
+      topic: read("topic"),
+      pain: read("pain"),
+      outcome: read("outcome"),
+      systems: read("systems"),
+      budget: read("budget"),
+      timing: read("timing"),
+      name: read("name"),
+      contact,
+      _subject: "丸石FDE · 新需求梳理",
+      _template: "table",
+      _captcha: "false",
+      _blacklist: "spammy pattern, banned term",
+    };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+      payload._replyto = contact;
+    }
+    const response = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json().catch(() => ({}));
+    if (data.success === "false" || data.success === false) throw new Error("receiver rejected");
+    return true;
+  }
+
+  function showResult(position, title, explanation) {
+    summaryText.value = createSummary();
+    form.hidden = true;
+    transcript.hidden = true;
+    result.hidden = false;
+    result.querySelector(".step-position").textContent = position;
+    result.querySelector("h2").textContent = title;
+    result.querySelector(".result-explanation").textContent = explanation;
+    copyStatus.textContent = "";
+    updateRoute();
+    result.querySelector("h2").focus();
+  }
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const submitButton = event.submitter || form.querySelector('[type="submit"]');
-    // 防重复提交：接真实后端前，这里就是避免重复写入的关键位置
     if (submitButton && submitButton.disabled) return;
     if (!validateStep(currentStep)) {
       return;
     }
     if (submitButton) {
       submitButton.disabled = true;
-      submitButton.textContent = "正在生成…";
+      submitButton.textContent = "正在提交…";
     }
-    // Replace this local-only path with a verified receiver after privacy and consent are configured.
     try {
-      summaryText.value = createSummary();
-      form.hidden = true;
-      transcript.hidden = true;
-      result.hidden = false;
-      copyStatus.textContent = "";
-      updateRoute();
-      result.querySelector("h2").focus();
+      await submitToReceiver();
+      showResult(
+        "提交成功",
+        "需求已提交",
+        "内容已发送至 wonstone@agent.qq.com，我们将在 3 个工作日内回复。下方为提交摘要，可自行保存。"
+      );
+    } catch (error) {
+      showResult(
+        "发送未成功",
+        "自动提交未成功",
+        "请复制下方摘要，回复至 wonstone@agent.qq.com；或返回表单重试。"
+      );
     } finally {
       if (submitButton) {
         submitButton.disabled = false;
-        submitButton.textContent = "生成本地摘要";
+        submitButton.textContent = "提交需求并查看摘要";
       }
     }
   });
@@ -244,7 +298,7 @@
         throw new Error("Clipboard access is unavailable in this context.");
       }
       await navigator.clipboard.writeText(summaryText.value);
-      copyStatus.textContent = "摘要已复制到剪贴板。它仍未发送或保存。";
+      copyStatus.textContent = "摘要已复制到剪贴板。";
     } catch (error) {
       summaryText.focus();
       summaryText.select();

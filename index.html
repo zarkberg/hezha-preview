@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f3f6fb">
-    <meta name="description" content="面向 FDE 数据中台的长期方向，从企业需求入口开始验证。当前为赫匝本地原型，平台尚未上线。">
+    <meta name="description" content="面向 FDE 数据中台的长期方向，从企业需求入口开始验证。当前需求直达收件邮箱，平台后台尚未上线。">
     <link rel="canonical" href="https://1stone.cn/">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="zh_CN">
     <meta property="og:site_name" content="赫匝">
     <meta property="og:title" content="赫匝 · 从流程问题开始">
-    <meta property="og:description" content="面向 FDE 数据中台的长期方向，从企业需求入口开始验证。当前为赫匝本地原型，平台尚未上线。">
+    <meta property="og:description" content="面向 FDE 数据中台的长期方向，从企业需求入口开始验证。当前需求直达收件邮箱，平台后台尚未上线。">
     <meta property="og:url" content="https://1stone.cn/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://formsubmit.co; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
     <!-- GitHub Pages 的 Enforce HTTPS 开关因证书状态卡在 new 而无法启用（服务端问题），
          这里在客户端兜底把明文访问弹回 HTTPS。独立文件以满足 CSP script-src 'self'。 -->
     <script src="force-https.js"></script>
@@ -72,7 +72,7 @@
 
         <section class="intake-panel" id="intake" aria-labelledby="intake-title">
           <div class="panel-topline">
-            <span class="panel-label">需求梳理 · 本地演示</span>
+            <span class="panel-label">需求梳理 · 直送收件箱</span>
           </div>
           <div class="route-track" aria-label="需求梳理路线">
             <span class="route-fill" data-route-fill></span>
@@ -84,7 +84,7 @@
 
           <div class="privacy-note" id="privacy-note">
             <span class="privacy-symbol" aria-hidden="true">!</span>
-            <p>这是本地原型。填写内容只用于生成当前页面的摘要，不会发送或保存；联系方式可跳过，若填写请使用工作联系方式。<strong>请勿填写密码、个人敏感信息或机密数据。</strong></p>
+            <p>提交后，所填内容将经 FormSubmit 中继发送至 wonstone@agent.qq.com，用于需求沟通与人工澄清；我们将在 3 个工作日内回复。联系方式可跳过，若填写请使用工作联系方式。<strong>请勿填写密码、个人敏感信息或机密数据。</strong>如需删除已提交内容，请回复邮件告知。</p>
           </div>
 
           <div class="transcript" id="transcript" aria-label="已填写的需求内容" hidden></div>
@@ -174,22 +174,29 @@
               <div class="field">
                 <label for="contact">联系方式 <span class="optional-mark">选填</span></label>
                 <input id="contact" name="contact" type="text" minlength="5" maxlength="160" autocomplete="off" placeholder="邮箱、电话或微信号；可留空" aria-describedby="contact-hint contact-error">
-                <p class="field-hint" id="contact-hint">此本地原型不会使用它联系你；生成摘要前请确认是否需要包含。</p>
+                <p class="field-hint" id="contact-hint">仅用于回复你；可留空，不影响提交。填写邮箱可直接收到回复。</p>
                 <p class="field-error" id="contact-error" hidden></p>
+              </div>
+              <div class="field">
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                  <input id="consent" name="consent" type="checkbox" required style="margin-top:4px;flex:none;">
+                  <label for="consent" style="font-weight:400;cursor:pointer;">我已阅读上方说明，同意将所填内容发送至 wonstone@agent.qq.com 用于需求沟通。</label>
+                </div>
+                <p class="field-error" id="consent-error" hidden></p>
               </div>
               <div class="step-controls">
                 <button class="button-quiet" type="button" data-back>← 返回条件</button>
                 <span class="step-count">联系 <span>·</span> 4 / 4</span>
-                <button class="button-primary" type="submit">生成本地摘要</button>
+                <button class="button-primary" type="submit">提交需求并查看摘要</button>
               </div>
             </div>
           </form>
 
           <section class="summary-result" id="summary-result" aria-labelledby="summary-title" hidden>
-            <p class="step-position">仅生成在当前页面</p>
-            <h2 id="summary-title" tabindex="-1">需求摘要已生成</h2>
-            <p class="result-explanation">这不是提交成功或联系确认。摘要没有上传或保存；关闭或刷新页面后不会保留。</p>
-            <label class="visually-hidden" for="summary-text">本地生成的需求摘要</label>
+            <p class="step-position">提交结果</p>
+            <h2 id="summary-title" tabindex="-1">需求已提交</h2>
+            <p class="result-explanation">内容已发送至 wonstone@agent.qq.com，我们将在 3 个工作日内回复。下方为提交摘要，可自行保存。</p>
+            <label class="visually-hidden" for="summary-text">已提交的需求摘要</label>
             <textarea class="summary-text" id="summary-text" rows="13" readonly></textarea>
             <div class="result-controls">
               <button class="button-primary" id="copy-summary" type="button">复制摘要 <span aria-hidden="true">⧉</span></button>
@@ -227,24 +234,24 @@
       <section class="process-section" id="process" aria-labelledby="process-title">
         <div class="process-intro">
           <h2 id="process-title">先走一遍完整路径，<br>再决定下一步。</h2>
-          <p>下面区分当前可体验的本地梳理，与尚未接入的后续人工流程。</p>
-          <p class="process-stage"><span class="stage-dot" aria-hidden="true"></span><strong>当前</strong> 本地原型可完成需求梳理并生成摘要；后续人工处理流程尚未接入。</p>
+          <p>下面是从需求提交到人工判断的完整路径。</p>
+          <p class="process-stage"><span class="stage-dot" aria-hidden="true"></span><strong>当前</strong> 表单提交后直达 wonstone@agent.qq.com，3 个工作日内人工回复。</p>
         </div>
         <ol class="process-route" aria-label="从需求到判断的路径（含流程&SKILL演示节点）">
           <li class="process-stop is-active">
             <span class="stop-node" aria-hidden="true">1</span>
             <div>
               <div class="stop-head"><h3>讲清场景</h3><span class="stop-state stop-state-live">现在就能做</span></div>
-              <p>填写需求梳理表，说明当前流程、期望结果与现实约束；摘要由你决定是否复制保存。</p>
+              <p>填写需求梳理表，说明当前流程、期望结果与现实约束；提交后直达我们的收件邮箱，摘要可自行保存。</p>
               <p class="stop-meta">耗时约 3–5 分钟 · 联系方式可跳过</p>
             </div>
           </li>
           <li class="process-stop is-pending">
             <span class="stop-node" aria-hidden="true">2</span>
             <div>
-              <div class="stop-head"><h3>人工澄清</h3><span class="stop-state">待设计</span></div>
-              <p>需要先确定谁接收需求、如何核对目标与风险；当前尚无真实收件通道，因此不会进入人工处理。</p>
-              <p class="stop-meta">先明确：收件人、响应时限、是否收费</p>
+              <div class="stop-head"><h3>人工澄清</h3><span class="stop-state stop-state-live">已接入</span></div>
+              <p>需求由 wonstone@agent.qq.com 接收，按 3 个工作日时限人工核对目标与风险。</p>
+              <p class="stop-meta">响应时限：3 个工作日 · 本环节不收费</p>
             </div>
           </li>
           <li class="process-stop is-pending">
@@ -285,7 +292,7 @@
             <li>不保证一定有适配的 FDE、服务方或方案，也不保证效果、预算与交付周期。</li>
             <li>需求判断不替代企业自身的安全、法务或采购评估。</li>
           </ul>
-          <p class="boundary-next"><strong>后续流程接入前：</strong>需先明确接收与响应方式、收费规则和隐私告知。</p>
+          <p class="boundary-next"><strong>边界说明：</strong>本入口仅用于需求澄清，不构成服务、效果、费用或交付周期承诺；收费规则另行沟通确认。</p>
         </div>
       </section>
 
